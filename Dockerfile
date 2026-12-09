@@ -7,7 +7,9 @@ RUN apk add --no-cache bash zsh curl jq \
                         gcc-arm-none-eabi \
                         g++-arm-none-eabi \
                         newlib-arm-none-eabi \
-                        make
+                        make \
+                        git \
+                        hugo
 
 RUN npm config set os linux
 RUN npm install --omit=dev --no-audit --no-fund -g @anthropic-ai/claude-code
@@ -21,6 +23,7 @@ ENV SHELL=/bin/zsh
 ENV DISABLE_TELEMETRY=1
 ENV DISABLE_AUTOUPDATER=1
 
-ENV ANTHROPIC_MODEL=claude-opus-4-8
+ENV ANTHROPIC_MODEL=claude-opus-5-5
+ENV CLAUDE_CODE_EFFORT_LEVEL=high
 
 CMD ["zsh"]
