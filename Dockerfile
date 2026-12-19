@@ -9,7 +9,13 @@ RUN apk add --no-cache bash zsh curl jq \
                         newlib-arm-none-eabi \
                         make \
                         git \
-                        hugo
+                        go
+
+ENV HUGO_VERSION=0.172.0
+RUN wget -O hugo.tar.gz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+RUN tar -xf hugo.tar.gz hugo -C /usr/bin
+RUN apk add --update libc6-compat libstdc++
+
 
 RUN npm config set os linux
 RUN npm install --omit=dev --no-audit --no-fund -g @anthropic-ai/claude-code
