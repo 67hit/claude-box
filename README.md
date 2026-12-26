@@ -63,6 +63,15 @@ Claude is the default. The shortcut scripts accept the same arguments.
 ./run.sh --help             # Show help for run.sh
 ```
 
+## Updating
+
+The agents don't update themselves in the container, and a normal build reuses steps that
+haven't changed. To get the latest agents and Debian packages, rebuild everything:
+
+```bash
+./build.sh --no-cache
+```
+
 ## What is kept
 
 The container is removed when you quit. These are stored on the host and survive:

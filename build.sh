@@ -3,5 +3,36 @@
 set -eo pipefail
 
 IMAGE=ai-agent-box
+BUILD_ARGS=()
 
-podman build --format docker -t "$IMAGE" . 2>&1 | tee build.log
+usage() {
+    cat <<USAGE
+Usage: $0 [--no-cache]
+
+Build the '$IMAGE' container image. The output is also saved to build.log.
+
+  --no-cache  Rebuild every step instead of reusing earlier ones. Slower, but gets
+              the latest agents and Debian packages.
+  --help, -h  Show this help
+USAGE
+}
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --no-cache)
+            BUILD_ARGS+=(--no-cache)
+            shift
+            ;;
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Error: Unknown option '$1'" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+done
+
+podman build --format docker "${BUILD_ARGS[@]}" -t "$IMAGE" . 2>&1 | tee build.log

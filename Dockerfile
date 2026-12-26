@@ -1,4 +1,4 @@
-FROM docker.io/debian:trixie-slim
+FROM docker.io/debian:13.8-slim
 LABEL description="Claude Code, Codex and Antigravity in a restricted Podman container"
 
 # Fail the build when a download in a "curl | sh" pipe fails.
@@ -26,9 +26,17 @@ RUN apt-get update \
         zsh \
     && rm -rf /var/lib/apt/lists/*
 
+# Hugo static site generator installation. When changing the version, also update the
+# checksum, from hugo_<version>_checksums.txt on the Hugo release page.
 ENV HUGO_VERSION=0.172.0
-RUN curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" \
-    | tar -xz --no-same-owner -C /usr/local/bin hugo
+ENV HUGO_SHA256=6c945801f805c730c37dfc6ab98a06f98bd75f105bb5f9d8ce8ad4c1b7f15034
+RUN set -eux; \
+    archive="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"; \
+    release_url="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"; \
+    curl -fsSLo "/tmp/${archive}" "${release_url}/${archive}"; \
+    echo "${HUGO_SHA256}  /tmp/${archive}" | sha256sum -c -; \
+    tar -xz --no-same-owner -C /usr/local/bin -f "/tmp/${archive}" hugo; \
+    rm -f "/tmp/${archive}"
 
 # Codex has no environment variables for these, so use its system-wide config.
 # Settings in ~/.codex/config.toml take priority over this file.
