@@ -25,9 +25,8 @@ A simple setup for running AI agents (Claude Code, OpenAI Codex CLI and Google A
    ```
    Once running, type `codex` to start the session.
 
-4. **Run with Antigravity** (uses its own Debian image, because it doesn't support Alpine):
+4. **Run with Antigravity:**
    ```bash
-   ./build.sh antigravity
    ./run.sh --antigravity
    # or use the convenience script
    ./antigravity.sh
@@ -86,13 +85,12 @@ open the link in your browser and paste the code back into the terminal.
 
 ## Files
 
-- `build.sh` - Build the main image, or the Antigravity one with `./build.sh antigravity`
+- `build.sh` - Build the container image
 - `run.sh` - Run the container with mode selection
 - `claude.sh` - Convenience wrapper for Claude mode
 - `codex.sh` - Convenience wrapper for Codex mode
 - `antigravity.sh` - Convenience wrapper for Antigravity mode
-- `Dockerfile` - Main container image definition
-- `Dockerfile.antigravity` - Antigravity image definition (Debian)
+- `Dockerfile` - Container image definition
 - `.env.example` - Example environment variables
 
 ## Credits

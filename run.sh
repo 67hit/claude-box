@@ -4,7 +4,6 @@ set -e
 
 IMAGE=ai-agent-box
 MODE="claude"
-BUILD_CMD="./build.sh"
 
 # Parse command-line arguments
 while [[ $# -gt 0 ]]; do
@@ -19,15 +18,13 @@ while [[ $# -gt 0 ]]; do
             ;;
         --antigravity)
             MODE="antigravity"
-            IMAGE=antigravity-box
-            BUILD_CMD="./build.sh antigravity"
             shift
             ;;
         --help|-h)
             echo "Usage: $0 [--claude|--codex|--antigravity] [additional arguments]"
             echo "  --claude  Run with Claude Code (default)"
             echo "  --codex   Run with OpenAI Codex CLI"
-            echo "  --antigravity  Run with Google Antigravity CLI (separate Debian image)"
+            echo "  --antigravity  Run with Google Antigravity CLI"
             echo ""
             echo "Examples:"
             echo "  $0                    # Run with Claude (default)"
@@ -44,7 +41,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if ! podman image exists "$IMAGE" 2>/dev/null; then
-    echo "Error: Image '$IMAGE' not found. Please build it first with $BUILD_CMD"
+    echo "Error: Image '$IMAGE' not found. Please build it first with ./build.sh"
     exit 1
 fi
 
