@@ -1,7 +1,20 @@
 #!/usr/bin/bash
 
-set -e
+set -eo pipefail
 
-IMAGE=ai-agent-box
+case "${1:-main}" in
+    main)
+        IMAGE=ai-agent-box
+        DOCKERFILE=Dockerfile
+        ;;
+    antigravity)
+        IMAGE=antigravity-box
+        DOCKERFILE=Dockerfile.antigravity
+        ;;
+    *)
+        echo "Usage: $0 [main|antigravity]"
+        exit 1
+        ;;
+esac
 
-podman build --format docker -t "$IMAGE" . 2>&1 | tee build.log
+podman build --format docker -f "$DOCKERFILE" -t "$IMAGE" . 2>&1 | tee build.log

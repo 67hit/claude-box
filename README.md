@@ -1,6 +1,6 @@
 # ai-agent-box
 
-A simple setup for running AI agents (Claude Code and Google Gemini CLI) with restricted access, under `podman`.
+A simple setup for running AI agents (Claude Code, OpenAI Codex CLI and Google Antigravity CLI) with restricted access, under `podman`.
 
 ## Quick Start
 
@@ -17,13 +17,22 @@ A simple setup for running AI agents (Claude Code and Google Gemini CLI) with re
    ```
    Once running, type `claude` to start the session.
 
-3. **Run with Gemini:**
+3. **Run with Codex:**
    ```bash
-   ./run.sh --gemini
+   ./run.sh --codex
    # or use the convenience script
-   ./gemini.sh
+   ./codex.sh
    ```
-   Once running, type `gemini` to start the session.
+   Once running, type `codex` to start the session.
+
+4. **Run with Antigravity** (uses its own Debian image, because it doesn't support Alpine):
+   ```bash
+   ./build.sh antigravity
+   ./run.sh --antigravity
+   # or use the convenience script
+   ./antigravity.sh
+   ```
+   Once running, type `agy` to start the session.
 
 ## Configuration
 
@@ -32,29 +41,27 @@ Claude Code uses configuration from:
 - `~/.claude/` - Claude configuration directory
 - `~/.claude.json` - Claude settings file
 
-### Google Gemini CLI
-Gemini CLI uses configuration from:
-- `~/.gemini/` - Gemini configuration directory
-- `GEMINI_API_KEY` environment variable
+### OpenAI Codex CLI
+Codex uses `~/.codex/`, which holds its settings (`config.toml`) and login (`auth.json`).
+`auth.json` contains access tokens in plain text, so treat it like a password.
 
-To set up Gemini:
-1. Get an API key from [Google AI Studio](https://ai.google.dev/gemini-api/docs/api-key)
-2. Set the environment variable:
-   ```bash
-   export GEMINI_API_KEY="your_api_key_here"
-   ```
-   Or add it to your `~/.bashrc` or `~/.zshrc` for persistence.
+To log in, start the container with `./codex.sh` and use one of:
+- **ChatGPT plan:** enable device code login in your ChatGPT security settings, then run
+  `codex login --device-auth` and open the link in your browser.
+- **API key:** run `codex login --with-api-key`, paste the key, then press Enter and Ctrl+D.
 
-Alternatively, create a `~/.gemini/.env` file:
-```bash
-GEMINI_API_KEY=your_api_key_here
-```
+### Google Antigravity CLI
+Antigravity replaces Gemini CLI for individual Google accounts. It uses `~/.gemini/`,
+which also holds its login token in a file, so treat that directory like a password.
+
+To log in, start the container with `./antigravity.sh`, run `agy login --no-browser`,
+open the link in your browser and paste the code back into the terminal.
 
 ## Usage
 
 ### Basic usage
 ```bash
-./run.sh [--claude|--gemini] [additional arguments]
+./run.sh [--claude|--codex|--antigravity] [additional arguments]
 ```
 
 ### Examples
@@ -62,14 +69,14 @@ GEMINI_API_KEY=your_api_key_here
 # Run Claude interactively (default)
 ./run.sh
 
-# Run Gemini interactively
-./run.sh --gemini
+# Run Codex interactively
+./run.sh --codex
 
 # Execute a command with Claude configuration
 ./run.sh --claude ls -la
 
-# Execute a command with Gemini configuration
-./run.sh --gemini python3 script.py
+# Execute a command with Codex configuration
+./run.sh --codex python3 script.py
 ```
 
 ### Help
@@ -79,11 +86,13 @@ GEMINI_API_KEY=your_api_key_here
 
 ## Files
 
-- `build.sh` - Build the container image
+- `build.sh` - Build the main image, or the Antigravity one with `./build.sh antigravity`
 - `run.sh` - Run the container with mode selection
 - `claude.sh` - Convenience wrapper for Claude mode
-- `gemini.sh` - Convenience wrapper for Gemini mode
-- `Dockerfile` - Container image definition
+- `codex.sh` - Convenience wrapper for Codex mode
+- `antigravity.sh` - Convenience wrapper for Antigravity mode
+- `Dockerfile` - Main container image definition
+- `Dockerfile.antigravity` - Antigravity image definition (Debian)
 - `.env.example` - Example environment variables
 
 ## Credits
