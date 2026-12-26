@@ -37,7 +37,10 @@ WORKDIR /home/agent
 # An empty .zshrc keeps zsh from offering its first-run setup menu.
 RUN touch /home/agent/.zshrc
 
-RUN curl -fsSL https://claude.ai/install.sh | bash
+# The installer leaves a starter config behind. Remove it so that containers for the
+# other agents have no Claude config; run.sh mounts the real one for Claude.
+RUN curl -fsSL https://claude.ai/install.sh | bash \
+    && rm -rf /home/agent/.claude /home/agent/.claude.json
 
 # The Codex installer puts its binary under CODEX_HOME (default ~/.codex), which
 # run.sh mounts from the host. Install it elsewhere so the mount doesn't hide it.

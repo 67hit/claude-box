@@ -9,29 +9,14 @@ A simple setup for running AI agents (Claude Code, OpenAI Codex CLI and Google A
    ./build.sh
    ```
 
-2. **Run with Claude (default):**
+2. **Start an agent from your project folder:**
    ```bash
-   ./run.sh
-   # or use the convenience script
-   ./claude.sh
+   /path/to/claude-box/claude.sh        # Claude Code
+   /path/to/claude-box/codex.sh         # OpenAI Codex CLI
+   /path/to/claude-box/antigravity.sh   # Google Antigravity CLI
    ```
-   Once running, type `claude` to start the session.
-
-3. **Run with Codex:**
-   ```bash
-   ./run.sh --codex
-   # or use the convenience script
-   ./codex.sh
-   ```
-   Once running, type `codex` to start the session.
-
-4. **Run with Antigravity:**
-   ```bash
-   ./run.sh --antigravity
-   # or use the convenience script
-   ./antigravity.sh
-   ```
-   Once running, type `agy` to start the session.
+   The folder you start from is the project the agent can see. Quitting the agent
+   removes the container; see [What is kept](#what-is-kept).
 
 ## Configuration
 
@@ -44,52 +29,56 @@ Claude Code uses configuration from:
 Codex uses `~/.codex/`, which holds its settings (`config.toml`) and login (`auth.json`).
 `auth.json` contains access tokens in plain text, so treat it like a password.
 
-To log in, start the container with `./codex.sh` and use one of:
+To log in, use one of:
 - **ChatGPT plan:** enable device code login in your ChatGPT security settings, then run
-  `codex login --device-auth` and open the link in your browser.
-- **API key:** run `codex login --with-api-key`, paste the key, then press Enter and Ctrl+D.
+  `./codex.sh login --device-auth` and open the link in your browser.
+- **API key:** run `./codex.sh login --with-api-key`, paste the key, then press Enter and Ctrl+D.
 
 ### Google Antigravity CLI
 Antigravity replaces Gemini CLI for individual Google accounts. It uses `~/.gemini/`,
 which also holds its login token in a file, so treat that directory like a password.
 
-To log in, start the container with `./antigravity.sh`, run `agy login --no-browser`,
-open the link in your browser and paste the code back into the terminal.
+To log in, run `./antigravity.sh login --no-browser`, open the link in your browser and
+paste the code back into the terminal.
 
 ## Usage
 
-### Basic usage
 ```bash
-./run.sh [--claude|--codex|--antigravity] [additional arguments]
+./run.sh [--claude|--codex|--antigravity] [agent arguments]
+./run.sh [--claude|--codex|--antigravity] --shell [command]
 ```
 
-### Examples
+Claude is the default. The shortcut scripts accept the same arguments.
+
 ```bash
-# Run Claude interactively (default)
-./run.sh
-
-# Run Codex interactively
-./run.sh --codex
-
-# Execute a command with Claude configuration
-./run.sh --claude ls -la
-
-# Execute a command with Codex configuration
-./run.sh --codex python3 script.py
+./run.sh                    # Start Claude
+./run.sh --codex            # Start Codex
+./run.sh --claude --resume  # Pass arguments to the agent
+./run.sh --codex --shell    # Open zsh with Codex's login attached
+./run.sh --shell ls -la     # Run a command
+./run.sh --codex -- --help  # Show the agent's own help
+./run.sh --help             # Show help for run.sh
 ```
 
-### Help
-```bash
-./run.sh --help
-```
+## What is kept
+
+The container is removed when you quit. These are stored on the host and survive:
+
+- the project folder you started from
+- the chosen agent's settings and login (see [Configuration](#configuration))
+- `~/persist` in the container, which is `~/.agent-box` on the host
+
+`~/persist` also holds the zsh history and the Go and pip download caches. Every agent
+can read and change it, so don't keep passwords or keys there. To add tools permanently,
+add them to the `Dockerfile` and rebuild.
 
 ## Files
 
 - `build.sh` - Build the container image
-- `run.sh` - Run the container with mode selection
-- `claude.sh` - Convenience wrapper for Claude mode
-- `codex.sh` - Convenience wrapper for Codex mode
-- `antigravity.sh` - Convenience wrapper for Antigravity mode
+- `run.sh` - Start an agent or a shell in the container
+- `claude.sh` - Shortcut that starts Claude
+- `codex.sh` - Shortcut that starts Codex
+- `antigravity.sh` - Shortcut that starts Antigravity
 - `Dockerfile` - Container image definition
 - `.env.example` - Example environment variables
 

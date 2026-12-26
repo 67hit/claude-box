@@ -4,6 +4,27 @@ set -e
 
 IMAGE=ai-agent-box
 MODE="claude"
+OPEN_SHELL=false
+
+usage() {
+    cat <<USAGE
+Usage: $0 [--claude|--codex|--antigravity] [agent arguments]
+       $0 [--claude|--codex|--antigravity] --shell [command]
+
+  --claude       Start Claude Code (default)
+  --codex        Start OpenAI Codex CLI
+  --antigravity  Start Google Antigravity CLI
+  --shell        Open zsh, or run a command, instead of starting the agent
+  --             Pass everything after this to the agent, even options like --help
+
+Examples:
+  $0                              # Start Claude
+  $0 --codex                      # Start Codex
+  $0 --codex login --device-auth  # Pass arguments to Codex
+  $0 --codex --shell              # Open zsh with Codex's login attached
+  $0 --shell ls -la               # Run a command
+USAGE
+}
 
 # Parse command-line arguments
 while [[ $# -gt 0 ]]; do
@@ -20,19 +41,17 @@ while [[ $# -gt 0 ]]; do
             MODE="antigravity"
             shift
             ;;
+        --shell)
+            OPEN_SHELL=true
+            shift
+            ;;
         --help|-h)
-            echo "Usage: $0 [--claude|--codex|--antigravity] [additional arguments]"
-            echo "  --claude  Run with Claude Code (default)"
-            echo "  --codex   Run with OpenAI Codex CLI"
-            echo "  --antigravity  Run with Google Antigravity CLI"
-            echo ""
-            echo "Examples:"
-            echo "  $0                    # Run with Claude (default)"
-            echo "  $0 --claude           # Run with Claude"
-            echo "  $0 --codex            # Run with Codex"
-            echo "  $0 --antigravity      # Run with Antigravity"
-            echo "  $0 --claude ls -la    # Run command with Claude config"
+            usage
             exit 0
+            ;;
+        --)
+            shift
+            break
             ;;
         *)
             break
@@ -45,26 +64,51 @@ if ! podman image exists "$IMAGE" 2>/dev/null; then
     exit 1
 fi
 
-# Configure volume mounts based on mode
+# Attach only the chosen agent's settings and login
 if [ "$MODE" = "claude" ]; then
+    AGENT_CMD=claude
     VOLUME_MOUNTS=(
         -v "${HOME}/.claude:/home/agent/.claude"
         -v "${HOME}/.claude.json:/home/agent/.claude.json"
     )
 elif [ "$MODE" = "codex" ]; then
+    AGENT_CMD=codex
     mkdir -p "${HOME}/.codex"
     VOLUME_MOUNTS=(
         -v "${HOME}/.codex:/home/agent/.codex"
     )
 elif [ "$MODE" = "antigravity" ]; then
+    AGENT_CMD=agy
     mkdir -p "${HOME}/.gemini"
     VOLUME_MOUNTS=(
         -v "${HOME}/.gemini:/home/agent/.gemini"
     )
 fi
 
+# ~/persist is shared by all agents and survives when the container is removed
+PERSIST_HOST="${HOME}/.agent-box"
+PERSIST=/home/agent/persist
+mkdir -p "$PERSIST_HOST"
+chmod 700 "$PERSIST_HOST"
+VOLUME_MOUNTS+=(-v "${PERSIST_HOST}:${PERSIST}")
+PERSIST_ENV=(
+    -e "HISTFILE=${PERSIST}/zsh_history"
+    -e HISTSIZE=10000
+    -e SAVEHIST=10000
+    -e "GOMODCACHE=${PERSIST}/cache/go-mod"
+    -e "GOCACHE=${PERSIST}/cache/go-build"
+    -e "PIP_CACHE_DIR=${PERSIST}/cache/pip"
+)
+
+if [ "$OPEN_SHELL" = true ]; then
+    CMD=("${@:-zsh}")
+else
+    CMD=("$AGENT_CMD" "$@")
+fi
+
 podman run \
     "${VOLUME_MOUNTS[@]}" \
+    "${PERSIST_ENV[@]}" \
     -v "${PWD}:${PWD}" \
     -w "$PWD" \
     -i \
@@ -72,4 +116,4 @@ podman run \
     --rm \
     --userns keep-id:uid=1001,gid=1001 \
     --user agent \
-    "$IMAGE" "$@"
+    "$IMAGE" "${CMD[@]}"

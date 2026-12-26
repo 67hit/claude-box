@@ -1,2 +1,2 @@
 #!/usr/bin/bash
-./run.sh --antigravity "$@"
+exec "$(dirname "$(readlink -f "$0")")/run.sh" --antigravity "$@"

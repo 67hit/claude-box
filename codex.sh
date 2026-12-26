@@ -1,2 +1,2 @@
 #!/usr/bin/bash
-./run.sh --codex "$@"
+exec "$(dirname "$(readlink -f "$0")")/run.sh" --codex "$@"
