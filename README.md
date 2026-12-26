@@ -28,6 +28,8 @@ Claude Code uses configuration from:
 ### OpenAI Codex CLI
 Codex uses `~/.codex/`, which holds its settings (`config.toml`) and login (`auth.json`).
 `auth.json` contains access tokens in plain text, so treat it like a password.
+The image turns off Codex's update check and analytics in `/etc/codex/config.toml`;
+your own `config.toml` takes priority.
 
 To log in, use one of:
 - **ChatGPT plan:** enable device code login in your ChatGPT security settings, then run

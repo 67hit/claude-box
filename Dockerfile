@@ -30,6 +30,15 @@ ENV HUGO_VERSION=0.172.0
 RUN curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" \
     | tar -xz --no-same-owner -C /usr/local/bin hugo
 
+# Codex has no environment variables for these, so use its system-wide config.
+# Settings in ~/.codex/config.toml take priority over this file.
+RUN mkdir -p /etc/codex \
+    && printf '%s\n' \
+        'check_for_update_on_startup = false' \
+        '[analytics]' \
+        'enabled = false' \
+        > /etc/codex/config.toml
+
 RUN useradd -m -u 1001 -s /bin/zsh agent
 USER agent
 WORKDIR /home/agent

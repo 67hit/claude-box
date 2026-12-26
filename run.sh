@@ -64,9 +64,14 @@ if ! podman image exists "$IMAGE" 2>/dev/null; then
     exit 1
 fi
 
-# Attach only the chosen agent's settings and login
+# Attach only the chosen agent's settings and login. Podman needs these paths to exist,
+# so create any that are missing, readable only by you.
+OLD_UMASK=$(umask)
+umask 077
 if [ "$MODE" = "claude" ]; then
     AGENT_CMD=claude
+    mkdir -p "${HOME}/.claude"
+    [ -e "${HOME}/.claude.json" ] || echo '{}' > "${HOME}/.claude.json"
     VOLUME_MOUNTS=(
         -v "${HOME}/.claude:/home/agent/.claude"
         -v "${HOME}/.claude.json:/home/agent/.claude.json"
@@ -90,6 +95,7 @@ PERSIST_HOST="${HOME}/.agent-box"
 PERSIST=/home/agent/persist
 mkdir -p "$PERSIST_HOST"
 chmod 700 "$PERSIST_HOST"
+umask "$OLD_UMASK"
 VOLUME_MOUNTS+=(-v "${PERSIST_HOST}:${PERSIST}")
 PERSIST_ENV=(
     -e "HISTFILE=${PERSIST}/zsh_history"
