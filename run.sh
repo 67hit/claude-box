@@ -59,6 +59,16 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# The current folder is shared with the agent. Refuse to share the home folder or anything
+# above it, which would expose every agent's login, SSH keys and other private files.
+HERE=$(pwd -P)
+HOME_REAL=$(readlink -f "$HOME")
+if [[ "${HOME_REAL}/" == "${HERE%/}/"* ]]; then
+    echo "Error: Not starting in '$PWD', because the agent could read your whole home folder."
+    echo "Change to a project folder first."
+    exit 1
+fi
+
 if ! podman image exists "$IMAGE" 2>/dev/null; then
     echo "Error: Image '$IMAGE' not found. Please build it first with ./build.sh"
     exit 1
