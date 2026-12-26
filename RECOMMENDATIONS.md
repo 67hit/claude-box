@@ -1,70 +1,70 @@
 # Improvement Recommendations
 
-## Build & Runtime
+None of these are required. They haven't been tested with this setup yet.
 
-### Build Script - Container Runtime Flexibility
-Consider making `build.sh` support both `docker` and `podman`:
+## Worth doing
 
-```bash
-${CONTAINER_RUNTIME:-docker} build --format docker -t claude-box . 2>&1 | tee build.log
-```
+### Run an init process
+`run.sh` starts the agent directly, so the agent is the container's main process (PID 1).
+That process is expected to clean up finished child processes, and agents start many of
+them. If it doesn't, they pile up as "zombies" during long sessions.
 
-This allows: `./build.sh` (uses docker by default) or `CONTAINER_RUNTIME=podman ./build.sh`
-
-### Run Script Improvements
-- Add a check that the image exists before running
-- Consider making the shell scriptable with a default fallback:
-  ```bash
-  "$IMAGE" "${@:--zsh}"
-  ```
-  This allows `run.sh` to default to zsh if no args provided, or pass through custom commands
-
-## Nice-to-haves
-
-### Init System for Signal Handling
-If running long-lived processes, consider adding `dumb-init`:
-
-```dockerfile
-RUN apk add --no-cache dumb-init
-ENTRYPOINT ["dumb-init", "--"]
-CMD ["zsh"]
-```
-
-#### What is ENTRYPOINT?
-
-`ENTRYPOINT` specifies the main command that runs when a container starts. Unlike `CMD`, which can be overridden by user arguments, `ENTRYPOINT` is the primary executable. Arguments are appended to it.
-
-- `CMD ["zsh"]` — runs `zsh` by default, but `./run.sh ls -la` overrides it to run `ls -la`
-- `ENTRYPOINT ["dumb-init", "--"]` — `dumb-init` always runs as the main process, and `CMD` arguments are passed to it
-
-#### What is dumb-init?
-
-`dumb-init` is a lightweight init system that solves signal handling in containers. When a container receives a signal (like `SIGTERM` from `Ctrl+C` or `podman stop`), it ensures that signal is properly forwarded to child processes. This is especially important for processes that spawn children, preventing "zombie" processes.
-
-#### Is it necessary here?
-
-**Probably not.** You're running an interactive shell (`zsh`), which handles signals fine on its own. `dumb-init` is more critical for background services or long-running processes that spawn many children. This is a "nice-to-have" for robustness but not essential for your use case.
-
-## Already Implemented ✓
-- ✓ Pinned Node.js version (item 1)
-- ✓ Removed redundant cache clean (item 3)
-- ✓ Fixed user UID matching (item 4)
-- ✓ Added .dockerignore (item 9)
-
-### Error Handling in Scripts
-Add `set -e` to both `build.sh` and `run.sh` to fail fast on errors:
+Podman can add a small init process that handles this. Add one option to `podman run` in
+`run.sh`:
 
 ```bash
-#!/usr/bin/bash
-set -e
+--init
 ```
 
-This ensures the script stops immediately if any command fails.
+This needs `catatonit` on the host (`sudo apt install catatonit` if Podman reports it
+missing). To see whether zombies are a problem, run this in a long-running container:
 
-### Dockerfile Metadata Labels
-Add labels for documentation:
-
-```dockerfile
-LABEL maintainer="your-email@example.com"
-LABEL description="Claude Code in a restricted Podman container"
+```bash
+ps -eo stat,comm | grep '^Z'
 ```
+
+### Restrict the container further
+The agent already runs as a normal user without any active privileges. These `podman run`
+options also stop it from gaining any, and limit runaway processes:
+
+```bash
+--cap-drop=all
+--security-opt=no-new-privileges
+--pids-limit=2048
+```
+
+Codex runs commands in its own sandbox inside the container, so check that it still works:
+
+```bash
+./run.sh --codex --shell codex sandbox -- /bin/echo ok
+```
+
+### Refuse other private folders
+`run.sh` refuses to start in the home folder or above it, but not in private folders inside
+it, such as `~/.ssh`, `~/.gnupg` or `~/.config`. The same check could cover those.
+
+## Only if needed
+
+- **ARM compiler:** put it in a second image built on `ai-agent-box`, to keep the main one
+  small. Debian's ARM C++ library takes about 2 GB. Most of that is debug data, but don't
+  strip it with several processes at once: some files are hard links to each other and get
+  corrupted.
+- **Sass in Hugo sites:** `css.Sass` needs Dart Sass, which isn't in the image.
+- **Fixed agent versions:** each full rebuild installs the latest agents. If an update causes
+  problems, their installers may allow choosing a version. Codex's does, with `CODEX_RELEASE`.
+
+## Not planned
+
+- **Docker support:** `run.sh` relies on Podman's `--userns keep-id` so that files created in
+  the container belong to you on the host. Docker has no direct equivalent.
+
+## Already implemented ✓
+
+- ✓ Fixed Debian version, and Hugo verified against a checksum in the `Dockerfile`
+- ✓ `build.sh` and `run.sh` stop on errors, and `build.sh` reports failed builds
+- ✓ `run.sh` checks that the image exists
+- ✓ `run.sh` starts the chosen agent, or a shell or command with `--shell`
+- ✓ Only the chosen agent's login and settings are attached
+- ✓ `run.sh` refuses to start in the home folder or above it
+- ✓ The container user matches the host user
+- ✓ `.dockerignore` and a description label
