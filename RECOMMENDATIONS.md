@@ -27,6 +27,23 @@ The Hugo step always downloads the `amd64` version. To build natively on ARM, ch
 download by architecture. Hugo has a `linux-arm64` version with its own checksum, and the
 Codex and Antigravity installers also support ARM.
 
+### Check the Podman version
+`run.sh` needs Podman 4.3 or newer for `--userns keep-id:uid=...`. Check the version at the
+start and show a clear message if it's too old. Debian 11, Ubuntu 22.04 and Linux Mint 21
+have older versions. Debian 12 has 4.3.1, just above the minimum.
+
+### Support SELinux (Fedora)
+SELinux is on by default in Fedora and would block the container from reading the project
+folder and the agents' logins. When SELinux is active, add this option to `podman run`:
+
+```bash
+--security-opt=label=disable
+```
+
+This gives up SELinux's extra isolation, but the other restrictions stay. Adding `:z` to the
+mounts would keep it, but changes the security labels on the real files, including `~/.claude`.
+This hasn't been tested on Fedora.
+
 ## Only if needed
 
 - **ARM compiler:** put it in a second image built on `ai-agent-box`, to keep the main one
