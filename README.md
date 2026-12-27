@@ -1,58 +1,106 @@
-# ai-agent-box
+# claude-box
 
-A simple setup for running AI agents (Claude Code, OpenAI Codex CLI and Google Antigravity CLI) with restricted access, under `podman`.
+A simple setup for running AI coding agents with restricted access, in a `podman` container.
+It includes Claude Code, OpenAI Codex CLI and Google Antigravity CLI.
 
-## Quick Start
+An agent running directly on your machine can read everything you can, including SSH keys and
+other private files. Here, it can only reach:
 
-1. **Build the image:**
+- the project folder you start it from
+- its own settings and login, not those of the other agents
+- a small folder shared by all agents (see [What is kept](#what-is-kept))
+
+It still has normal internet access, and can read any passwords or keys stored in the project
+folder itself.
+
+## Installation
+
+These steps are for Linux Mint, and should also work on Debian and Ubuntu. You need Podman 4.3
+or newer; check with `podman --version`.
+
+1. **Install Podman:**
+   ```bash
+   sudo apt install podman catatonit
+   ```
+   `catatonit` is the small init process that `run.sh` starts in the container. It cleans up
+   finished child processes, which could otherwise pile up in long sessions. It is often
+   installed together with `podman`, but the container won't start without it.
+
+2. **Build the image** in this folder:
    ```bash
    ./build.sh
    ```
+   To change which tools are installed, see [Packages](#packages) first.
 
-2. **Start an agent from your project folder:**
+3. **Add aliases** to `~/.bashrc` (or `~/.zshrc` if you use zsh), so you can start the agents
+   from any project folder. Replace `/path/to/claude-box` with the path of this folder:
    ```bash
-   /path/to/claude-box/claude.sh        # Claude Code
-   /path/to/claude-box/codex.sh         # OpenAI Codex CLI
-   /path/to/claude-box/antigravity.sh   # Google Antigravity CLI
+   alias claude='/path/to/claude-box/claude.sh'
+   alias codex='/path/to/claude-box/codex.sh'
+   alias antigravity='/path/to/claude-box/antigravity.sh'
    ```
-   The folder you start from is the project the agent can see, so `run.sh` refuses to
-   start from your home folder, anything above it, or a hidden folder in it such as
-   `~/.ssh` or `~/.config`. Quitting the agent removes the container; see
-   [What is kept](#what-is-kept).
+   Then open a new terminal. If an agent is also installed directly on your machine, its alias
+   takes priority over it.
+
+4. **Start an agent and log in.** Go to your project folder, run `claude`, `codex` or
+   `antigravity`, and follow its login instructions. You only need to log in once per agent.
+
+   For Codex, choose **Sign in with Device Code**. The first option, **Sign in with ChatGPT**,
+   doesn't work here, because your browser can't reach Codex inside the container. You may
+   need to enable device code login in your ChatGPT security settings first.
+
+The agents won't start from your home folder, anything above it, or a hidden folder in it such
+as `~/.ssh` or `~/.config`, because they could then read your private files.
 
 ## Configuration
 
-### Claude Code
-Claude Code uses configuration from:
-- `~/.claude/` - Claude configuration directory
-- `~/.claude.json` - Claude settings file
+### Agents
 
-### OpenAI Codex CLI
-Codex uses `~/.codex/`, which holds its settings (`config.toml`) and login (`auth.json`).
-`auth.json` contains access tokens in plain text, so treat it like a password.
-The image turns off Codex's update check and analytics in `/etc/codex/config.toml`;
-your own `config.toml` takes priority.
+Each agent keeps its settings and login in your home folder. `run.sh` creates these files and
+folders if they are missing. They can contain login tokens in plain text, so treat them like
+passwords.
 
-To log in, use one of:
-- **ChatGPT plan:** enable device code login in your ChatGPT security settings, then run
-  `./codex.sh login --device-auth` and open the link in your browser.
-- **API key:** run `./codex.sh login --with-api-key`, paste the key, then press Enter and Ctrl+D.
+| Agent | Settings and login |
+|---|---|
+| Claude Code | `~/.claude/` and `~/.claude.json` |
+| OpenAI Codex CLI | `~/.codex/` |
+| Google Antigravity CLI | `~/.gemini/` |
 
-### Google Antigravity CLI
-Antigravity replaces Gemini CLI for individual Google accounts. It uses `~/.gemini/`,
-which also holds its login token in a file, so treat that directory like a password.
+The image turns off Codex's update check and analytics in `/etc/codex/config.toml`. Your own
+`~/.codex/config.toml` takes priority.
 
-To log in, run `./antigravity.sh login --no-browser`, open the link in your browser and
-paste the code back into the terminal.
+You can also log in to Codex and Antigravity with a command:
+
+```bash
+codex login --device-auth       # ChatGPT plan
+codex login --with-api-key      # Paste the API key, then press Enter and Ctrl+D
+antigravity login --no-browser  # Open the link and paste the code back
+```
+
+### Packages
+
+`packages.txt` lists the Debian packages to install, such as Go, Python and pandoc. To use
+your own list without changing the repository, make a copy, edit it and rebuild:
+
+```bash
+cp packages.txt packages.local.txt
+./build.sh
+```
+
+When `packages.local.txt` exists, `build.sh` uses it instead of `packages.txt`, and Git
+ignores it. The essential packages and Hugo are in the `Dockerfile` and always installed. Add
+tools that aren't Debian packages there too.
 
 ## Usage
+
+The aliases run small scripts that call `run.sh`, which you can also use directly:
 
 ```bash
 ./run.sh [--claude|--codex|--antigravity] [agent arguments]
 ./run.sh [--claude|--codex|--antigravity] --shell [command]
 ```
 
-Claude is the default. The shortcut scripts accept the same arguments.
+Claude is the default. The aliases accept the same arguments, for example `claude --resume`.
 
 ```bash
 ./run.sh                    # Start Claude
@@ -64,20 +112,7 @@ Claude is the default. The shortcut scripts accept the same arguments.
 ./run.sh --help             # Show help for run.sh
 ```
 
-## Choosing packages
-
-`packages.txt` lists the Debian packages to install, such as Go, Python and pandoc. To use
-your own list without changing the repository, make a copy, edit it and rebuild:
-
-```bash
-cp packages.txt packages.local.txt
-./build.sh
-```
-
-When `packages.local.txt` exists, `build.sh` uses it instead of `packages.txt`, and Git
-ignores it. The essential packages and Hugo are in the `Dockerfile` and always installed.
-
-## Updating
+### Updating
 
 The agents don't update themselves in the container, and a normal build reuses steps that
 haven't changed. To get the latest agents and Debian packages, rebuild everything:
@@ -86,18 +121,17 @@ haven't changed. To get the latest agents and Debian packages, rebuild everythin
 ./build.sh --no-cache
 ```
 
-## What is kept
+### What is kept
 
 The container is removed when you quit. These are stored on the host and survive:
 
 - the project folder you started from
-- the chosen agent's settings and login (see [Configuration](#configuration))
+- the chosen agent's settings and login (see [Agents](#agents))
 - `~/persist` in the container, which is `~/.agent-box` on the host
 
 `~/persist` also holds the zsh history and the Go and pip download caches. Every agent
-can read and change it, so don't keep passwords or keys there. To add tools permanently,
-see [Choosing packages](#choosing-packages), or add them to the `Dockerfile` if they aren't
-Debian packages.
+can read and change it, so don't keep passwords or keys there. Tools you install in a running
+container are lost; to keep them, see [Packages](#packages).
 
 ## Files
 
