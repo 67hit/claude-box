@@ -16,18 +16,6 @@ RUN apt-get update \
         zsh \
     && rm -rf /var/lib/apt/lists/*
 
-# Hugo static site generator installation. When changing the version, also update the
-# checksum, from hugo_<version>_checksums.txt on the Hugo release page.
-ENV HUGO_VERSION=0.172.0
-ENV HUGO_SHA256=6c945801f805c730c37dfc6ab98a06f98bd75f105bb5f9d8ce8ad4c1b7f15034
-RUN set -eux; \
-    archive="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"; \
-    release_url="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"; \
-    curl -fsSLo "/tmp/${archive}" "${release_url}/${archive}"; \
-    echo "${HUGO_SHA256}  /tmp/${archive}" | sha256sum -c -; \
-    tar -xz --no-same-owner -C /usr/local/bin -f "/tmp/${archive}" hugo; \
-    rm -f "/tmp/${archive}"
-
 # Codex has no environment variables for these, so use its system-wide config.
 # Settings in ~/.codex/config.toml take priority over this file.
 RUN mkdir -p /etc/codex \
@@ -65,6 +53,11 @@ RUN apt-get update \
     && sed 's/#.*//' /tmp/packages.txt \
         | xargs -r apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* /tmp/packages.txt
+
+# Tools that aren't Debian packages, from tools.sh or tools.local.sh in the same way.
+ARG TOOLS_FILE=tools.sh
+COPY ${TOOLS_FILE} /tmp/tools.sh
+RUN cd /tmp && bash tools.sh && rm -f tools.sh
 USER agent
 
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin

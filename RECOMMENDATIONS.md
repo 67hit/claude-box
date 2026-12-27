@@ -4,10 +4,6 @@ None of these are required.
 
 ## Before sharing with others
 
-### Make Hugo optional
-Hugo is a direct download, not a Debian package, so it can't be left out through
-`packages.txt`. A build option could turn it off.
-
 ### Make the Claude model and effort level optional
 The `Dockerfile` sets `ANTHROPIC_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL`. Others may want
 different values, or their plan may not include that model.
@@ -51,8 +47,9 @@ This hasn't been tested on Fedora.
 
 ## Already implemented ✓
 
-- ✓ Fixed Debian version, and Hugo verified against a checksum in the `Dockerfile`
+- ✓ Fixed Debian version, and Hugo verified against a checksum
 - ✓ Debian packages are listed in `packages.txt`, or in your own `packages.local.txt`
+- ✓ Other tools are installed by `tools.sh`, or by your own `tools.local.sh`
 - ✓ `build.sh` and `run.sh` stop on errors, and `build.sh` reports failed builds
 - ✓ `run.sh` checks that the image exists
 - ✓ `run.sh` starts the chosen agent, or a shell or command with `--shell`

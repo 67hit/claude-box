@@ -32,7 +32,7 @@ or newer; check with `podman --version`.
    ```bash
    ./build.sh
    ```
-   To change which tools are installed, see [Packages](#packages) first.
+   To change what is installed, see [Packages and tools](#packages-and-tools) first.
 
 3. **Add aliases** to `~/.bashrc` (or `~/.zshrc` if you use zsh), so you can start the agents
    from any project folder. Replace `/path/to/claude-box` with the path of this folder:
@@ -79,19 +79,30 @@ codex login --with-api-key      # Paste the API key, then press Enter and Ctrl+D
 antigravity login --no-browser  # Open the link and paste the code back
 ```
 
-### Packages
+### Packages and tools
 
-`packages.txt` lists the Debian packages to install, such as Go, Python and pandoc. To use
-your own list without changing the repository, make a copy, edit it and rebuild:
+Two files control what is installed besides the agents and a few essential packages:
+
+- `packages.txt` lists Debian packages, such as Go, Python and pandoc.
+- `tools.sh` installs tools that aren't Debian packages, currently Hugo.
+
+To change them without changing the repository, copy the one you need, edit it and rebuild:
 
 ```bash
 cp packages.txt packages.local.txt
+cp tools.sh tools.local.sh
 ./build.sh
 ```
 
-When `packages.local.txt` exists, `build.sh` uses it instead of `packages.txt`, and Git
-ignores it. The essential packages and Hugo are in the `Dockerfile` and always installed. Add
-tools that aren't Debian packages there too.
+When a local file exists, `build.sh` uses it instead of the original, and Git ignores it. An
+empty local file installs nothing from that step. For example, to leave out Hugo:
+
+```bash
+touch tools.local.sh
+./build.sh
+```
+
+Your local copies don't pick up later changes to the originals, such as a new Hugo version.
 
 ## Usage
 
@@ -133,7 +144,8 @@ The container is removed when you quit. These are stored on the host and survive
 
 `~/persist` also holds the zsh history and the Go and pip download caches. Every agent
 can read and change it, so don't keep passwords or keys there. Tools you install in a running
-container are lost; to keep them, see [Packages](#packages).
+container are lost; to keep them, see
+[Packages and tools](#packages-and-tools).
 
 ## Files
 
@@ -144,6 +156,7 @@ container are lost; to keep them, see [Packages](#packages).
 - `antigravity.sh` - Shortcut that starts Antigravity
 - `Dockerfile` - Container image definition
 - `packages.txt` - Debian packages to install in the image
+- `tools.sh` - Installs tools that aren't Debian packages
 
 ## Credits
 
