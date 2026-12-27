@@ -23,9 +23,9 @@ The `Dockerfile` sets `ANTHROPIC_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL`. Others m
 different values, or their plan may not include that model.
 
 ### Support ARM machines
-The Hugo step always downloads the `amd64` version. To build natively on ARM, including Apple
-Silicon Macs, choose the download by architecture. Hugo has a `linux-arm64` version with its
-own checksum, and the Codex and Antigravity installers also support ARM.
+The Hugo step always downloads the `amd64` version. To build natively on ARM, choose the
+download by architecture. Hugo has a `linux-arm64` version with its own checksum, and the
+Codex and Antigravity installers also support ARM.
 
 ## Only if needed
 
