@@ -134,6 +134,28 @@ haven't changed. To get the latest agents and Debian packages, rebuild everythin
 ./build.sh --no-cache
 ```
 
+### Cleaning up
+
+Each rebuild can leave the previous image behind, which takes 2 GB or more. To see how much
+space Podman uses and remove the leftovers:
+
+```bash
+podman system df    # Show the space used by images and containers
+podman images       # List images; leftovers are shown as <none>
+podman image prune  # Remove the leftovers, after asking you to confirm
+```
+
+`podman image prune` covers all your Podman images, not only this one, but leaves named images
+alone. Other useful commands:
+
+```bash
+podman ps                 # List running containers
+podman stop <name>        # Stop a container that is stuck
+podman rmi ai-agent-box   # Remove the image completely; build.sh creates it again
+```
+
+Removing images doesn't affect your projects, logins or `~/.agent-box`.
+
 ### What is kept
 
 The container is removed when you quit. These are stored on the host and survive:
