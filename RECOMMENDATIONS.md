@@ -2,6 +2,31 @@
 
 None of these are required.
 
+## Before sharing with others
+
+### Move the package list out of the Dockerfile
+Put the Debian packages in a `packages.txt`, one per line, which the `Dockerfile` copies in
+and installs. Others can then choose their own tools without changing the `Dockerfile`.
+
+- Keep the packages that the build, `run.sh` and the agents need in the `Dockerfile`, such as
+  `ca-certificates`, `curl`, `git` and `zsh`. Move only the development tools, such as Go,
+  gcc, Python and pandoc.
+- Let `build.sh` use a `packages.local.txt` instead when there is one, and have Git ignore it.
+  A personal list then doesn't cause conflicts when pulling updates.
+- Hugo is a direct download, not a Debian package, so give it a build option to turn it off.
+- Changing the list also reruns the later steps, so it installs the latest agents too.
+
+For tools that aren't Debian packages, build a second image on top of `ai-agent-box`.
+
+### Make the Claude model and effort level optional
+The `Dockerfile` sets `ANTHROPIC_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL`. Others may want
+different values, or their plan may not include that model.
+
+### Support ARM machines
+The Hugo step always downloads the `amd64` version. To build natively on ARM, including Apple
+Silicon Macs, choose the download by architecture. Hugo has a `linux-arm64` version with its
+own checksum, and the Codex and Antigravity installers also support ARM.
+
 ## Only if needed
 
 - **ARM compiler:** put it in a second image built on `ai-agent-box`, to keep the main one
