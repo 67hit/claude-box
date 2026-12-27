@@ -64,6 +64,19 @@ Claude is the default. The shortcut scripts accept the same arguments.
 ./run.sh --help             # Show help for run.sh
 ```
 
+## Choosing packages
+
+`packages.txt` lists the Debian packages to install, such as Go, Python and pandoc. To use
+your own list without changing the repository, make a copy, edit it and rebuild:
+
+```bash
+cp packages.txt packages.local.txt
+./build.sh
+```
+
+When `packages.local.txt` exists, `build.sh` uses it instead of `packages.txt`, and Git
+ignores it. The essential packages and Hugo are in the `Dockerfile` and always installed.
+
 ## Updating
 
 The agents don't update themselves in the container, and a normal build reuses steps that
@@ -83,7 +96,8 @@ The container is removed when you quit. These are stored on the host and survive
 
 `~/persist` also holds the zsh history and the Go and pip download caches. Every agent
 can read and change it, so don't keep passwords or keys there. To add tools permanently,
-add them to the `Dockerfile` and rebuild.
+see [Choosing packages](#choosing-packages), or add them to the `Dockerfile` if they aren't
+Debian packages.
 
 ## Files
 
@@ -93,6 +107,7 @@ add them to the `Dockerfile` and rebuild.
 - `codex.sh` - Shortcut that starts Codex
 - `antigravity.sh` - Shortcut that starts Antigravity
 - `Dockerfile` - Container image definition
+- `packages.txt` - Debian packages to install in the image
 
 ## Credits
 

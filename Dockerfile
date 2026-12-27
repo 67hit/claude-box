@@ -4,25 +4,15 @@ LABEL description="Claude Code, Codex and Antigravity in a restricted Podman con
 # Fail the build when a download in a "curl | sh" pipe fails.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+# Essential packages for the build, run.sh and the agents. Others are in packages.txt.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
-        gcc \
         git \
-        golang-go \
-        jq \
         less \
-        libc6-dev \
-        make \
-        pandoc \
         procps \
-        python3 \
-        python3-pip \
-        python3-venv \
         ripgrep \
-        unzip \
-        wget \
         zsh \
     && rm -rf /var/lib/apt/lists/*
 
@@ -65,6 +55,17 @@ RUN curl -fsSL https://chatgpt.com/codex/install.sh \
     | CODEX_HOME=/home/agent/.local/share/codex CODEX_NON_INTERACTIVE=1 sh
 
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
+
+# Packages from packages.txt, or from packages.local.txt if build.sh finds one. This comes
+# after the agents so that changing the list doesn't install them again.
+ARG PACKAGES_FILE=packages.txt
+USER root
+COPY ${PACKAGES_FILE} /tmp/packages.txt
+RUN apt-get update \
+    && sed 's/#.*//' /tmp/packages.txt \
+        | xargs -r apt-get install -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* /tmp/packages.txt
+USER agent
 
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin
 ENV SHELL=/bin/zsh

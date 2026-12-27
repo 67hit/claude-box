@@ -6,6 +6,7 @@
      cleans up finished child processes, which could otherwise pile up in long sessions. It is
      often installed together with `podman`, but the container won't start without it.
 2. `./build.sh` # Builds the image with all three agents
+   - To choose which packages are installed, see [README.md](README.md#choosing-packages) first.
 3. Add aliases to `~/.bashrc` (or `~/.zshrc` if you use zsh), so you can start the agents from
    any project folder. Replace `/path/to/claude-box` with the folder this file is in:
    ```bash

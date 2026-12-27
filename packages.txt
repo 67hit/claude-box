@@ -1,0 +1,24 @@
+# Debian packages to install in the image, in addition to the essential ones in the
+# Dockerfile. One per line; everything after a # is ignored.
+#
+# To use your own list, copy this file to packages.local.txt and edit that. build.sh then
+# uses it instead of this file, and Git ignores it.
+
+# C and Go
+gcc
+golang-go
+libc6-dev
+make
+
+# Python
+python3
+python3-pip
+python3-venv
+
+# Documents and data
+jq
+pandoc
+
+# Downloads and archives
+unzip
+wget

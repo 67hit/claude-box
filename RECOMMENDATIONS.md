@@ -4,19 +4,9 @@ None of these are required.
 
 ## Before sharing with others
 
-### Move the package list out of the Dockerfile
-Put the Debian packages in a `packages.txt`, one per line, which the `Dockerfile` copies in
-and installs. Others can then choose their own tools without changing the `Dockerfile`.
-
-- Keep the packages that the build, `run.sh` and the agents need in the `Dockerfile`, such as
-  `ca-certificates`, `curl`, `git` and `zsh`. Move only the development tools, such as Go,
-  gcc, Python and pandoc.
-- Let `build.sh` use a `packages.local.txt` instead when there is one, and have Git ignore it.
-  A personal list then doesn't cause conflicts when pulling updates.
-- Hugo is a direct download, not a Debian package, so give it a build option to turn it off.
-- Changing the list also reruns the later steps, so it installs the latest agents too.
-
-For tools that aren't Debian packages, build a second image on top of `ai-agent-box`.
+### Make Hugo optional
+Hugo is a direct download, not a Debian package, so it can't be left out through
+`packages.txt`. A build option could turn it off.
 
 ### Make the Claude model and effort level optional
 The `Dockerfile` sets `ANTHROPIC_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL`. Others may want
@@ -62,6 +52,7 @@ This hasn't been tested on Fedora.
 ## Already implemented ✓
 
 - ✓ Fixed Debian version, and Hugo verified against a checksum in the `Dockerfile`
+- ✓ Debian packages are listed in `packages.txt`, or in your own `packages.local.txt`
 - ✓ `build.sh` and `run.sh` stop on errors, and `build.sh` reports failed builds
 - ✓ `run.sh` checks that the image exists
 - ✓ `run.sh` starts the chosen agent, or a shell or command with `--shell`
