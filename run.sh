@@ -122,7 +122,13 @@ else
     CMD=("$AGENT_CMD" "$@")
 fi
 
+# --init cleans up finished child processes. The other options stop the agent from gaining
+# extra privileges and limit runaway processes.
 podman run \
+    --init \
+    --cap-drop=all \
+    --security-opt=no-new-privileges \
+    --pids-limit=2048 \
     "${VOLUME_MOUNTS[@]}" \
     "${PERSIST_ENV[@]}" \
     -v "${PWD}:${PWD}" \

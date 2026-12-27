@@ -1,43 +1,8 @@
 # Improvement Recommendations
 
-None of these are required. They haven't been tested with this setup yet.
+None of these are required.
 
 ## Worth doing
-
-### Run an init process
-`run.sh` starts the agent directly, so the agent is the container's main process (PID 1).
-That process is expected to clean up finished child processes, and agents start many of
-them. If it doesn't, they pile up as "zombies" during long sessions.
-
-Podman can add a small init process that handles this. Add one option to `podman run` in
-`run.sh`:
-
-```bash
---init
-```
-
-This needs `catatonit` on the host (`sudo apt install catatonit` if Podman reports it
-missing). To see whether zombies are a problem, run this in a long-running container:
-
-```bash
-ps -eo stat,comm | grep '^Z'
-```
-
-### Restrict the container further
-The agent already runs as a normal user without any active privileges. These `podman run`
-options also stop it from gaining any, and limit runaway processes:
-
-```bash
---cap-drop=all
---security-opt=no-new-privileges
---pids-limit=2048
-```
-
-Codex runs commands in its own sandbox inside the container, so check that it still works:
-
-```bash
-./run.sh --codex --shell codex sandbox -- /bin/echo ok
-```
 
 ### Refuse other private folders
 `run.sh` refuses to start in the home folder or above it, but not in private folders inside
@@ -67,4 +32,6 @@ it, such as `~/.ssh`, `~/.gnupg` or `~/.config`. The same check could cover thos
 - ✓ Only the chosen agent's login and settings are attached
 - ✓ `run.sh` refuses to start in the home folder or above it
 - ✓ The container user matches the host user
+- ✓ An init process cleans up finished child processes (`--init`, needs `catatonit` on the host)
+- ✓ The agent can't gain extra privileges, and the number of processes is limited
 - ✓ `.dockerignore` and a description label
