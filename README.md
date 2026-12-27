@@ -1,6 +1,8 @@
 # claude-box
 
-A simple setup for running AI coding agents with restricted access, in a `podman` container.
+A simple setup for running AI coding agents with restricted access, in a
+<code>[podman](https://en.wikipedia.org/wiki/Podman)</code> container. (See comparison with `docker`
+[here]( https://dev.to/mechcloud_academy/docker-vs-podman-an-in-depth-comparison-2025-2eia).)
 It includes Claude Code, OpenAI Codex CLI and Google Antigravity CLI.
 
 An agent running directly on your machine can read everything you can, including SSH keys and
