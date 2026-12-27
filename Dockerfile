@@ -29,6 +29,10 @@ RUN useradd -m -u 1001 -s /bin/zsh agent
 USER agent
 WORKDIR /home/agent
 
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin
+ENV SHELL=/bin/zsh
+ENV LANG=C.UTF-8
+
 # An empty .zshrc keeps zsh from offering its first-run setup menu.
 RUN touch /home/agent/.zshrc
 
@@ -59,10 +63,6 @@ ARG TOOLS_FILE=tools.sh
 COPY ${TOOLS_FILE} /tmp/tools.sh
 RUN cd /tmp && bash tools.sh && rm -f tools.sh
 USER agent
-
-ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin
-ENV SHELL=/bin/zsh
-ENV LANG=C.UTF-8
 
 # Claude Code
 ENV DISABLE_TELEMETRY=1
