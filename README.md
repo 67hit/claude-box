@@ -145,4 +145,4 @@ container are lost; to keep them, see [Packages](#packages).
 
 ## Credits
 
-*Some of this was taken from [here](https://github.com/EvanCarroll/claude-podman).*
+*Some of the inspiration came from [here](https://github.com/EvanCarroll/claude-podman).  Most of this was written by Claude with appropriate guidance.*
