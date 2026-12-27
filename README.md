@@ -16,8 +16,9 @@ A simple setup for running AI agents (Claude Code, OpenAI Codex CLI and Google A
    /path/to/claude-box/antigravity.sh   # Google Antigravity CLI
    ```
    The folder you start from is the project the agent can see, so `run.sh` refuses to
-   start from your home folder or anything above it. Quitting the agent
-   removes the container; see [What is kept](#what-is-kept).
+   start from your home folder, anything above it, or a hidden folder in it such as
+   `~/.ssh` or `~/.config`. Quitting the agent removes the container; see
+   [What is kept](#what-is-kept).
 
 ## Configuration
 

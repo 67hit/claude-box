@@ -69,6 +69,14 @@ if [[ "${HOME_REAL}/" == "${HERE%/}/"* ]]; then
     exit 1
 fi
 
+# Also refuse hidden folders in the home folder, such as ~/.ssh, ~/.gnupg or ~/.config, and
+# anything inside them. Check $PWD too, in case one of them is a link to another place.
+if [[ "$HERE" == "${HOME_REAL%/}"/.* || "$PWD" == "${HOME%/}"/.* ]]; then
+    echo "Error: Not starting in '$PWD', because hidden folders in your home folder"
+    echo "often hold keys, passwords or logins. Change to a project folder first."
+    exit 1
+fi
+
 if ! podman image exists "$IMAGE" 2>/dev/null; then
     echo "Error: Image '$IMAGE' not found. Please build it first with ./build.sh"
     exit 1

@@ -2,12 +2,6 @@
 
 None of these are required.
 
-## Worth doing
-
-### Refuse other private folders
-`run.sh` refuses to start in the home folder or above it, but not in private folders inside
-it, such as `~/.ssh`, `~/.gnupg` or `~/.config`. The same check could cover those.
-
 ## Only if needed
 
 - **ARM compiler:** put it in a second image built on `ai-agent-box`, to keep the main one
@@ -30,7 +24,7 @@ it, such as `~/.ssh`, `~/.gnupg` or `~/.config`. The same check could cover thos
 - ✓ `run.sh` checks that the image exists
 - ✓ `run.sh` starts the chosen agent, or a shell or command with `--shell`
 - ✓ Only the chosen agent's login and settings are attached
-- ✓ `run.sh` refuses to start in the home folder or above it
+- ✓ `run.sh` refuses to start in the home folder, above it, or in hidden folders in it
 - ✓ The container user matches the host user
 - ✓ An init process cleans up finished child processes (`--init`, needs `catatonit` on the host)
 - ✓ The agent can't gain extra privileges, and the number of processes is limited
