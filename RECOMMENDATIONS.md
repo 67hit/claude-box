@@ -9,9 +9,54 @@ The `Dockerfile` sets `ANTHROPIC_MODEL` and `CLAUDE_CODE_EFFORT_LEVEL`. Others m
 different values, or their plan may not include that model.
 
 ### Support ARM machines
-The Hugo step always downloads the `amd64` version. To build natively on ARM, choose the
-download by architecture. Hugo has a `linux-arm64` version with its own checksum, and the
-Codex and Antigravity installers also support ARM.
+`tools.sh` always downloads the `amd64` version of Hugo. On ARM the build would probably
+succeed but leave a Hugo that doesn't run. Choose the download by architecture: Hugo has a
+`linux-arm64` version with its own checksum. The installers of all three agents support ARM.
+
+### Support macOS
+The same scripts and `Dockerfile` should work on a Mac with small changes. Podman runs
+containers in a small Linux VM there (`podman machine`), and shares `/Users` with it by
+default. This is based on Podman's documentation and issues as of December 2026, and hasn't
+been tested on a Mac.
+
+**Test first: writing to mounted folders.** Podman 6 uses the `libkrun` VM backend on Macs,
+which has had a [bug](https://github.com/containers/podman/issues/28316) that makes mounted
+folders read-only for users other than root. `run.sh` runs the agent as such a user. Later
+updates may have fixed it. With the VM running, try this in a project folder on the Mac:
+
+```bash
+podman run --rm --userns keep-id:uid=1001,gid=1001 --user 1001:1001 \
+  -v "$PWD:$PWD" -w "$PWD" docker.io/debian:13.8-slim \
+  sh -c 'touch testfile && ls -ln testfile && rm testfile'
+```
+
+If it fails, try again with a VM created with `podman machine init --provider applehv`. The VM
+must be rootless, which is the default, for `keep-id` to work.
+
+**Required changes:**
+
+- Start the host scripts with `#!/usr/bin/env bash`. Macs have no `/usr/bin/bash`.
+- Choose the Hugo download by architecture, as described above, for Apple Silicon.
+
+**Also useful:**
+
+- Make `run.sh` refuse `~/Library`, which holds keychains and browser data.
+- Make the folder checks in `run.sh` ignore upper and lower case, as Mac disks usually do.
+  Otherwise `cd /users/you/.ssh` might get past them.
+- Make `run.sh` report when the VM isn't running. Now it would say that the image is missing.
+- Add Mac steps to the README: install Podman, then create and start the VM. Give it about
+  8 GB of memory, because the default is about 2 GB. `catatonit` shouldn't need a separate
+  install.
+
+**Differences to mention in the README:**
+
+- Podman 6 doesn't support Intel Macs. They need Podman 5.8.
+- Claude normally keeps its login in the Mac's Keychain, which the container can't read. It
+  needs a separate login, stored in plain text in `~/.claude`.
+- Compiled programs, Python virtual environments and native Node modules can't be shared
+  between the Mac and the container. Xcode and Swift app builds don't work in it.
+- Projects with many small files are slower than on Linux.
+- Projects outside `/Users`, such as on external drives, need an extra VM mount.
 
 ### Check the Podman version
 `run.sh` needs Podman 4.3 or newer for `--userns keep-id:uid=...`. Check the version at the
